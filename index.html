@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Ananyanandinii — Student, Technologist, Multidisciplinary Artist. A 3D spatial portfolio in archival watercolor pigments." />
+  <title>Ananyanandinii — 3D Spatial Portfolio</title>
+
+  <!-- Font Stack: Playfair Display, DM Sans, JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="./styles/tokens.css" />
+  <link rel="stylesheet" href="./styles/layout.css" />
+  <link rel="stylesheet" href="./styles/components.css" />
+
+  <!-- Three.js 0.170 Import Map -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to content</a>
+
+  <!-- Full-Viewport Three.js WebGL Scene (with Chrome HTML-in-Canvas attribute) -->
+  <canvas id="spatial-canvas" content="drawable" aria-hidden="true"></canvas>
+
+  <!-- Liquid Cursor WebGL Reveal Canvas & Fallback -->
+  <canvas id="reveal-canvas" aria-hidden="true"></canvas>
+  <div class="reveal-css-fallback" id="reveal-css-fallback" aria-hidden="true"></div>
+
+  <!-- Subtle Archival Paper Grain -->
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="top-nav">
+    <button type="button" class="brand-mark" data-jump="0" aria-label="Jump to Hero">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>A. · Vol. I</span>
+    </button>
+    <div class="nav-status-pill">
+      <strong id="active-section-name">Hero</strong>
+    </div>
+  </header>
+
+  <!-- Floating 3D HUD Depth Indicator & Quick-Jump Mini-Map -->
+  <aside class="hud-minimap" aria-label="3D Z-Axis Depth Navigator">
+    <div class="hud-header">
+      <span>Z-DEPTH</span>
+      <span class="hud-depth-val" id="hud-depth-readout">0.0m</span>
+    </div>
+    <button type="button" class="hud-node active" data-jump="0"><span class="hud-pip" aria-hidden="true"></span>Hero</button>
+    <button type="button" class="hud-node" data-jump="1"><span class="hud-pip" aria-hidden="true"></span>About</button>
+    <button type="button" class="hud-node" data-jump="2"><span class="hud-pip" aria-hidden="true"></span>Projects</button>
+    <button type="button" class="hud-node" data-jump="3"><span class="hud-pip" aria-hidden="true"></span>Skills</button>
+    <button type="button" class="hud-node" data-jump="4"><span class="hud-pip" aria-hidden="true"></span>Hobbies</button>
+    <button type="button" class="hud-node" data-jump="5"><span class="hud-pip" aria-hidden="true"></span>Interlude</button>
+    <button type="button" class="hud-node" data-jump="6"><span class="hud-pip" aria-hidden="true"></span>Education</button>
+    <button type="button" class="hud-node" data-jump="7"><span class="hud-pip" aria-hidden="true"></span>Contact</button>
+    <div class="hud-progress-track">
+      <div class="hud-progress-fill" id="hud-progress-fill"></div>
+    </div>
+  </aside>
+
+  <!-- 3D Spatial Stage Hosting Drawable Frosted-Emerald Glass Monoliths -->
+  <main class="spatial-stage" id="main-content">
+
+    <!-- ==================== 01. HERO MONOLITH ==================== -->
+    <section class="monolith-section is-active" id="hero" data-index="0" data-name="Hero" aria-labelledby="hero-heading" drawable>
+      <div class="hero-grid">
+        <div>
+          <span class="section-eyebrow">Student · Technologist · Multidisciplinary Artist</span>
+          <h1 class="hero-title" id="hero-heading">I'm <span class="duotone-text">Ananyanandinii</span></h1>
+          <p class="section-lead">
+            I'm Ananyanandinii, a B.Tech CS &amp; AI student at Newton School of Technology, Rishihood University, working at the intersection of artificial intelligence, visual storytelling, and performing arts. Whether I'm building presence-aware focus tools, couture-inspired chatbots, or directing behind a camera, I love bringing structure and artistry together.
+          </p>
+          <div class="hero-actions">
+            <button type="button" class="btn-pigment" data-jump="2">
+              <span>Enter Featured Projects</span>
+              <span aria-hidden="true">→</span>
+            </button>
+            <button type="button" class="btn-outline" data-jump="7">
+              <span>Get in Touch</span>
+            </button>
+          </div>
+          <div class="hero-hall-of-fame">
+            <figure><img data-asset="hero-1" alt="Ananyanandinii portrait I"></figure>
+            <figure><img data-asset="hero-2" alt="Ananyanandinii portrait II"></figure>
+            <figure><img data-asset="hero-3" alt="Ananyanandinii portrait III"></figure>
+            <figure><img data-asset="hero-4" alt="Ananyanandinii portrait IV"></figure>
+          </div>
+          <div class="scroll-hint">
+            <span class="scroll-hint-bar" aria-hidden="true"></span>
+            <span>Scroll to fly through Z-space</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 02. ABOUT MONOLITH ==================== -->
+    <section class="monolith-section" id="about" data-index="1" data-name="About" aria-labelledby="about-heading" drawable>
+      <span class="section-eyebrow">About Me</span>
+      <h2 class="section-heading" id="about-heading">Where <span class="duotone-text">logic</span> meets <span class="duotone-text">imagination</span>.</h2>
+      <div class="about-grid">
+        <div class="about-copy">
+          <p>
+            I'm Ananyanandinii, a Computer Science &amp; AI undergraduate at Newton School of Technology, Rishihood University. My work is driven by a curiosity for how systems think and how stories are told—spanning Python development, relational databases, and interactive AI experiments.
+          </p>
+          <p>
+            Beyond engineering, I'm deeply rooted in the visual and performing arts. From classical Kathak and western dance to filmography, direction, songwriting, and illustration, I bring a multidisciplinary creative lens to everything I build.
+          </p>
+        </div>
+        <figure class="about-portrait">
+          <img data-asset="about-portrait" alt="Ananyanandinii">
+          <figcaption>Fig. 00 · The author</figcaption>
+        </figure>
+        <div class="stats-column">
+          <div class="stat-tile">
+            <span class="stat-tile-label">Featured Projects</span>
+            <span class="stat-tile-num">3+</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-label">Yrs Dance &amp; Arts Training</span>
+            <span class="stat-tile-num">5+</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-tile-label">Curiosity</span>
+            <span class="stat-tile-num">∞</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 03. FEATURED PROJECTS MONOLITH ==================== -->
+    <section class="monolith-section" id="projects" data-index="2" data-name="Projects" aria-labelledby="projects-heading" drawable>
+      <span class="section-eyebrow">Featured Projects</span>
+      <h2 class="section-heading" id="projects-heading">Interactive <span class="duotone-text">3D Showcase</span></h2>
+      <p class="section-lead" style="margin-bottom: 1.25rem;">
+        Three tactile experiments blending presence-aware focus, couture AI personality, and playful NLP tokenization.
+      </p>
+
+      <div class="projects-grid">
+        <!-- Card 1 — LockIN Chamber -->
+        <article class="project-card">
+          <div class="project-header">
+            <div>
+              <h3 class="project-title">LockIN Chamber</h3>
+              <span class="project-sub">Presence-Aware Focus Studio</span>
+            </div>
+          </div>
+          <p class="project-desc">
+            A privacy-first Pomodoro workspace featuring real-time CV presence detection that auto-pauses when you step away, a built-in rain and white-noise focus mixer, and playable acoustic string fidgets.
+          </p>
+          <figure class="project-thumb">
+            <img data-asset="lockin-thumb" alt="LockIN Chamber preview">
+          </figure>
+        </article>
+
+        <!-- Card 2 — CCatbot -->
+        <article class="project-card couture-trim">
+          <div class="project-header">
+            <div>
+              <h3 class="project-title">CCatbot</h3>
+              <span class="project-sub">Pronounced like &quot;Gucci&quot;</span>
+            </div>
+          </div>
+          <p class="project-desc">
+            A luxury, runway-obsessed feline AI assistant (pronounced like Gucci) with couture-inspired conversational flow, integrated tool-calling for math and image generation, and persistent persona memory.
+          </p>
+          <figure class="project-thumb">
+            <img data-asset="ccatbot-thumb" alt="CCatbot couture preview">
+          </figure>
+        </article>
+
+        <!-- Card 3 — PTokenizer (Pokemonizer) -->
+        <article class="project-card">
+          <div class="project-header">
+            <div>
+              <h3 class="project-title">PTokenizer (Pokemonizer)</h3>
+              <span class="project-sub">NLP Visualizer</span>
+            </div>
+          </div>
+          <p class="project-desc">
+            An interactive NLP playground that breaks sentences into collectible-style token cards and maps word relationships through static and dynamic force-directed graphs.
+          </p>
+          <figure class="project-thumb">
+            <img data-asset="ptokenizer-thumb" alt="PTokenizer NLP graph preview">
+          </figure>
+        </article>
+      </div>
+    </section>
+
+    <!-- ==================== 04. SKILLS MONOLITH ==================== -->
+    <section class="monolith-section" id="skills" data-index="3" data-name="Skills" aria-labelledby="skills-heading" drawable>
+      <span class="section-eyebrow">Skills</span>
+      <h2 class="section-heading" id="skills-heading">What I <span class="duotone-text">Work With</span></h2>
+      <p class="section-lead">
+        A growing toolkit of technical foundations and creative practice that I actively refine.
+      </p>
+      <div class="skills-groups-grid">
+        <div class="skill-group-card">
+          <h3>Technical</h3>
+          <div class="skill-sub-list">
+            <div class="skill-sub-item">
+              <strong>Python</strong>
+              <p>Scripting, AI/NLP, and computer vision workflows</p>
+            </div>
+            <div class="skill-sub-item">
+              <strong>MySQL</strong>
+              <p>Relational database design, structured data modeling, and querying</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="skill-group-card">
+          <h3>Creative &amp; Visual Arts</h3>
+          <div class="skill-sub-list">
+            <div class="skill-sub-item">
+              <strong>Illustration &amp; Fine Art</strong>
+              <p>Observational sketching, composition, and visual concept development</p>
+            </div>
+            <div class="skill-sub-item">
+              <strong>Photography &amp; Filmography</strong>
+              <p>Visual storytelling, framing, lighting, videography, and creative direction</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="skill-group-card">
+          <h3>Performing Arts &amp; Music</h3>
+          <div class="skill-sub-list">
+            <div class="skill-sub-item">
+              <strong>Classical &amp; Contemporary Dance</strong>
+              <p>Professionally trained in Kathak (5 certification years) and Western dance (5+ years)</p>
+            </div>
+            <div class="skill-sub-item">
+              <strong>Music &amp; Theater</strong>
+              <p>Vocals, acoustic instrumentation (piano &amp; guitar), original songwriting, and stage acting</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="skill-group-card">
+          <h3>Languages</h3>
+          <div class="skill-sub-list">
+            <div class="skill-sub-item">
+              <strong>French (DELF A1 &amp; A2 Certified)</strong>
+              <p>Certified proficiency in foundational French communication and comprehension</p>
+            </div>
+            <div class="skill-sub-item">
+              <strong>Korean (Hangul Reading)</strong>
+              <p>Able to read and recognize written Korean script (Hangul)</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 05. HOBBIES MONOLITH ==================== -->
+    <section class="monolith-section" id="hobbies" data-index="4" data-name="Hobbies" aria-labelledby="hobbies-heading" drawable>
+      <span class="section-eyebrow">Hobbies &amp; Interests</span>
+      <h2 class="section-heading" id="hobbies-heading">Beyond the <span class="duotone-text">Screen</span></h2>
+      <p class="section-lead">
+        The passions that keep me balanced, inspired, and endlessly curious about the world around me.
+      </p>
+      <div class="cards-4">
+        <div class="pigment-card">
+          <h3>Reading</h3>
+          <p>Diving into fiction, ideas, and stories that spark new perspectives</p>
+        </div>
+        <div class="pigment-card">
+          <h3>Badminton</h3>
+          <p>Fast rallies, sharp reflexes, and court strategy</p>
+        </div>
+        <div class="pigment-card">
+          <h3>Songwriting &amp; Music</h3>
+          <p>Writing original lyrics/melodies and exploring diverse musical genres</p>
+        </div>
+        <div class="pigment-card">
+          <h3>Theater &amp; Directorship</h3>
+          <p>Performing in stage plays and conceptualizing visual direction</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 06. INTERLUDE PULL-QUOTE ==================== -->
+    <section class="monolith-section" id="quote" data-index="5" data-name="Interlude" aria-label="Interlude" drawable>
+      <blockquote class="editorial-pullquote">
+        “<span class="duotone-text">Structure gives the work its shape; artistry gives it its breath.</span>”
+        <cite>— Ananyanandinii</cite>
+      </blockquote>
+    </section>
+
+    <!-- ==================== 07. EDUCATION MONOLITH ==================== -->
+    <section class="monolith-section" id="education" data-index="6" data-name="Education" aria-labelledby="education-heading" drawable>
+      <span class="section-eyebrow">Education</span>
+      <h2 class="section-heading" id="education-heading">Where I'm <span class="duotone-text">Learning</span></h2>
+      <div class="edu-panel">
+        <img class="edu-banner" data-asset="education-banner" alt="Newton School of Technology, Rishihood University" style="width: 100%; height: 240px; object-fit: cover; object-position: center 40%; border-radius: 12px 12px 0 0; margin-bottom: 1.5rem;">
+        <div class="edu-top">
+          <div>
+            <h3>Newton School of Technology, Rishihood University</h3>
+            <p style="color: var(--clr-accent); font-size: 0.95rem;">B.Tech in Computer Science &amp; Artificial Intelligence</p>
+          </div>
+          <span class="edu-meta">2026 – 2030</span>
+        </div>
+        <p style="color: var(--clr-text-muted); font-size: 0.95rem; line-height: 1.75;">
+          Pursuing a Bachelor of Technology in Computer Science &amp; AI at Newton School of Technology, Rishihood University. Immersing myself in software engineering, machine learning foundations, and hands-on product building while actively engaging in campus arts, theater, and creative direction.
+        </p>
+        <div class="edu-tags">
+          <span class="tag-pill">Computer Science</span>
+          <span class="tag-pill">Artificial Intelligence</span>
+          <span class="tag-pill">Python &amp; Databases</span>
+          <span class="tag-pill">Creative Direction</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 08. CONTACT MONOLITH ==================== -->
+    <section class="monolith-section" id="contact" data-index="7" data-name="Contact" aria-labelledby="contact-heading" drawable>
+      <span class="section-eyebrow">Contact</span>
+      <h2 class="section-heading" id="contact-heading">Let's <span class="duotone-text">Connect</span></h2>
+      <p class="section-lead">
+        Always open to conversations, student collaborations, and creative exchanges. Reach out — I'd love to hear from you.
+      </p>
+      <div class="contact-links">
+        <a href="mailto:ananyanandinii.kt@gmail.com" class="contact-chip">
+          <span aria-hidden="true">✉️</span>
+          <span>ananyanandinii.kt@gmail.com</span>
+        </a>
+        <a href="https://www.linkedin.com/in/ananyanandinii-kt-3534a542b/" target="_blank" rel="noopener noreferrer" class="contact-chip">
+          <span aria-hidden="true">💼</span>
+          <span>LinkedIn</span>
+        </a>
+        <a href="https://github.com/Ananyanandinii" target="_blank" rel="noopener noreferrer" class="contact-chip">
+          <span aria-hidden="true">💻</span>
+          <span>GitHub</span>
+        </a>
+      </div>
+      <p class="footer-line">© 2026 Ananyanandinii · Archival Watercolor 3D Edition</p>
+    </section>
+
+  </main>
+
+  <!-- Ambient Background Music ("NewWorlds" by Jack Wall) -->
+  <audio id="bg-music" src="/assets/audio/bg-music.mp3" loop preload="none"></audio>
+  <div class="music-nudge" id="music-nudge" aria-hidden="true">
+    <span>Start with sound</span>
+    <span class="music-nudge-arrow">→</span>
+  </div>
+  <button type="button" class="music-toggle-btn" id="music-toggle-btn" aria-label="Play or pause background music">
+    ♫ Play Music
+  </button>
+
+  <!-- Native Scroll Track Driving Z-Axis Spline -->
+  <div class="scroll-track" style="height: 800vh" aria-hidden="true"></div>
+
+  <!-- Module Entry -->
+  <script type="module" src="./main.js"></script>
+</body>
+</html>

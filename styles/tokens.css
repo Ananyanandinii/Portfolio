@@ -1,0 +1,104 @@
+/* ==========================================================================
+   ARCHIVAL WATERCOLOR PIGMENT DESIGN TOKENS & RESET
+   ========================================================================== */
+:root {
+  --clr-bg: #11241B;           /* Deep Diamine Green */
+  --clr-surface: #183326;      /* Elevated botanical emerald */
+  --clr-shadow: #0C1A13;       /* Deep archival shadow */
+  --clr-glass: rgba(24, 51, 38, 0.65);
+  --clr-glass-strong: rgba(17, 36, 27, 0.84);
+
+  --clr-accent: #BF8F93;       /* Pale Burnt Lake */
+  --clr-accent-dim: rgba(191, 143, 147, 0.16);
+  --clr-accent-glow: rgba(191, 143, 147, 0.35);
+
+  --clr-warm: #E3A17D;         /* Ochraceous Salmon */
+  --clr-warm-dim: rgba(227, 161, 125, 0.16);
+  --clr-warm-glow: rgba(227, 161, 125, 0.35);
+
+  --clr-text: #F4EFE6;         /* Warm Alabaster / Parchment */
+  --clr-text-muted: #A3B2A8;   /* Muted Sage-Taupe */
+
+  --clr-border: rgba(191, 143, 147, 0.22);
+  --clr-border-warm: rgba(227, 161, 125, 0.32);
+
+  --font-display: 'Playfair Display', Georgia, serif;
+  --font-body: 'DM Sans', system-ui, -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --radius-md: 12px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
+}
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  background-color: var(--clr-bg);
+  color: var(--clr-text);
+  font-family: var(--font-body);
+  scrollbar-width: thin;
+  scrollbar-color: var(--clr-accent) var(--clr-shadow);
+}
+
+body {
+  background-color: var(--clr-bg);
+  color: var(--clr-text);
+  line-height: 1.65;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: var(--clr-accent);
+  color: var(--clr-shadow);
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--clr-warm);
+  outline-offset: 3px;
+}
+
+/* Skip to content accessibility link */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 1rem;
+  z-index: 2000;
+  padding: 0.65rem 1.2rem;
+  border-radius: 100px;
+  background: var(--clr-warm);
+  color: var(--clr-shadow);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
