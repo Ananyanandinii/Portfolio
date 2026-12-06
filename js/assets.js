@@ -12,6 +12,7 @@ const ASSET_MAP = {
   'ccatbot-thumb': '/assets/projects/ccatbot/thumb.jpg',
   'ptokenizer-thumb': '/assets/projects/ptokenizer/thumb.jpg',
   'education-banner': '/assets/education/rishihood.jpg',
+  'dps-banner': '/assets/education/dps-vasant-kunj.jpg',
   'reveal-1': '/assets/reveal/reveal-1.jpg',
   'ambient-bg': '/assets/bg/ambient-flowers.jpg'
 };
