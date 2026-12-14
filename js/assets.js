@@ -35,6 +35,7 @@ export function hydrateDomAssets() {
   document.querySelectorAll('img[data-asset]').forEach((img) => {
     const key = img.getAttribute('data-asset');
     const url = resolveAsset(key);
+    img.decoding = 'async';
     img.onerror = () => {
       img.onerror = null;
       img.src = makePlaceholderSvg(key);

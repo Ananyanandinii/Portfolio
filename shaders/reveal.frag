@@ -78,6 +78,16 @@ vec3 procedural_editorial(vec2 uv, float t, vec3 accent, vec3 warm) {
 
 void main() {
   vec2 uv = gl_FragCoord.xy / max(u_resolution, vec2(1.0));
+
+  // Early-out outside #hero bounding box before noise texture lookup
+  if (
+    uv.x < u_clipRect.x || uv.x > u_clipRect.x + u_clipRect.z ||
+    uv.y < u_clipRect.y || uv.y > u_clipRect.y + u_clipRect.w
+  ) {
+    fragColor = vec4(0.0, 0.0, 0.0, 0.0);
+    return;
+  }
+
   float aspect = u_resolution.x / max(u_resolution.y, 1.0);
 
   // Aspect-corrected coordinates
@@ -106,12 +116,7 @@ void main() {
   float radius = 0.18 + 0.06 * u_velocity;
   float mask = 1.0 - smoothstep(radius * 0.55, radius, d);
 
-  // Scope reveal strictly to #hero bounding box (u_clipRect)
-  float inX = step(u_clipRect.x, uv.x) * (1.0 - step(u_clipRect.x + u_clipRect.z, uv.x));
-  float inY = step(u_clipRect.y, uv.y) * (1.0 - step(u_clipRect.y + u_clipRect.w, uv.y));
-  mask *= (inX * inY);
-
-  // Early out if completely outside blob or clip rect
+  // Early out if completely outside blob
   if (mask <= 0.001) {
     fragColor = vec4(0.0, 0.0, 0.0, 0.0);
     return;
