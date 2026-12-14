@@ -14,28 +14,65 @@ export function smoothstep(edge0, edge1, x) {
 export function updateMonolithSections(sections, activeFloat, useCss3DTransforms) {
   const nearestIndex = Math.round(activeFloat);
 
-  sections.forEach((sec, i) => {
-    const delta = i - activeFloat;
-    const closeness = 1 - Math.abs(delta);
-    const opacity = smoothstep(0.5, 0.85, closeness);
+  for (let i = 0; i < sections.length; i++) {
+    const sec = sections[i];
+    const isActive = i === nearestIndex;
 
     if (useCss3DTransforms) {
-      const translateY = delta * 35;
-      const translateZ = -delta * 780;
-      const rotateX = delta * 3.5;
+      const delta = i - activeFloat;
+      const closeness = 1 - Math.abs(delta);
+      const opacity = smoothstep(0.5, 0.85, closeness);
+      const visible = opacity > 0.005 && delta >= -0.85 && delta <= 1.35;
 
-      sec.style.opacity = opacity.toFixed(3);
-      sec.style.transform = `translate3d(0, ${translateY.toFixed(1)}px, ${translateZ.toFixed(1)}px) rotateX(${rotateX.toFixed(2)}deg)`;
-      sec.style.visibility = delta < -0.85 || delta > 1.35 ? 'hidden' : 'visible';
+      const visStr = visible ? 'visible' : 'hidden';
+      if (sec._lastVisible !== visStr) {
+        sec.style.visibility = visStr;
+        sec.style.willChange = visible ? 'transform, opacity' : 'auto';
+        sec._lastVisible = visStr;
+      }
+
+      if (visible) {
+        const opStr = opacity.toFixed(3);
+        if (sec._lastOpacity !== opStr) {
+          sec.style.opacity = opStr;
+          sec._lastOpacity = opStr;
+        }
+
+        const translateY = delta * 35;
+        const translateZ = -delta * 780;
+        const rotateX = delta * 3.5;
+        const tfStr = `translate3d(0, ${translateY.toFixed(1)}px, ${translateZ.toFixed(1)}px) rotateX(${rotateX.toFixed(2)}deg)`;
+        if (sec._lastTransform !== tfStr) {
+          sec.style.transform = tfStr;
+          sec._lastTransform = tfStr;
+        }
+      } else if (sec._lastOpacity !== '0') {
+        sec.style.opacity = '0';
+        sec._lastOpacity = '0';
+      }
     } else {
       // HIC mode: keep active DOM section interactive on top
-      sec.style.opacity = i === nearestIndex ? '1' : '0';
-      sec.style.visibility = i === nearestIndex ? 'visible' : 'hidden';
-      sec.style.transform = 'none';
+      const opStr = isActive ? '1' : '0';
+      const visStr = isActive ? 'visible' : 'hidden';
+      if (sec._lastOpacity !== opStr) {
+        sec.style.opacity = opStr;
+        sec._lastOpacity = opStr;
+      }
+      if (sec._lastVisible !== visStr) {
+        sec.style.visibility = visStr;
+        sec._lastVisible = visStr;
+      }
+      if (sec._lastTransform !== 'none') {
+        sec.style.transform = 'none';
+        sec._lastTransform = 'none';
+      }
     }
 
-    sec.classList.toggle('is-active', i === nearestIndex);
-  });
+    if (sec._lastActive !== isActive) {
+      sec.classList.toggle('is-active', isActive);
+      sec._lastActive = isActive;
+    }
+  }
 
   return nearestIndex;
 }

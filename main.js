@@ -12,6 +12,30 @@ import { hydrateDomAssets } from './js/assets.js';
 // 0. Resolve and hydrate all <img data-asset="..."> elements
 hydrateDomAssets();
 
+// 0b. Pre-bake lightweight 128x128 paper grain tile (avoids per-frame SVG feTurbulence filter cost)
+const paperGrainEl = document.querySelector('.paper-grain');
+if (paperGrainEl) {
+  const grainCanvas = document.createElement('canvas');
+  grainCanvas.width = 128;
+  grainCanvas.height = 128;
+  const gCtx = grainCanvas.getContext('2d');
+  if (gCtx) {
+    const imgData = gCtx.createImageData(128, 128);
+    const buf = imgData.data;
+    for (let i = 0; i < buf.length; i += 4) {
+      const v = (Math.random() * 255) | 0;
+      buf[i] = v;
+      buf[i + 1] = v;
+      buf[i + 2] = v;
+      buf[i + 3] = 255;
+    }
+    gCtx.putImageData(imgData, 0, 0);
+    paperGrainEl.style.backgroundImage = `url(${grainCanvas.toDataURL('image/png')})`;
+    paperGrainEl.style.backgroundRepeat = 'repeat';
+    paperGrainEl.style.backgroundSize = '128px 128px';
+  }
+}
+
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const spatialCanvas = document.getElementById('spatial-canvas');
 const sections = Array.from(document.querySelectorAll('.monolith-section'));
@@ -94,42 +118,66 @@ if (!prefersReducedMotion && spatialCanvas && sections.length > 0) {
   });
 
   let lastTime = performance.now();
+  let lastRenderedT = -1;
+  let lastNearestIndex = -1;
+  let lastBgRender = 0;
+  let rafId = 0;
 
   function tick(now) {
-    requestAnimationFrame(tick);
+    if (document.hidden) {
+      rafId = 0;
+      return;
+    }
+    rafId = requestAnimationFrame(tick);
 
-    const dt = Math.max((now - lastTime) / 1000, 0.001);
+    const dt = Math.min(Math.max((now - lastTime) / 1000, 0.001), 0.1);
     lastTime = now;
-    const elapsed = now * 0.001;
 
     const currentT = scrollDriver.update(dt);
-    const activeFloat = currentT * (sections.length - 1);
+    const scrollChanged = Math.abs(currentT - lastRenderedT) > 1e-5;
 
-    // Update Three.js camera rig & scene dust
-    cameraRig.update(currentT);
-    spatialScene.update(elapsed);
+    // Only update camera, monolith DOM transforms, and HUD when scroll progress changes
+    if (scrollChanged) {
+      lastRenderedT = currentT;
+      const activeFloat = currentT * (sections.length - 1);
 
-    // Update HIC CanvasTextures or CSS-3D transforms
-    if (hicController) {
-      hicController.update(activeFloat);
+      cameraRig.update(currentT);
+
+      if (hicController) {
+        hicController.update(activeFloat);
+      }
+      const nearestIndex = updateMonolithSections(sections, activeFloat, !hicSupported);
+
+      // Update HUD (compositor-only scaleX for progress bar)
+      const zMeters = (-activeFloat * 22).toFixed(1);
+      hudDepthReadout.textContent = `${zMeters}m`;
+      hudProgressFill.style.transform = `scaleX(${currentT.toFixed(4)})`;
+
+      if (nearestIndex !== lastNearestIndex) {
+        lastNearestIndex = nearestIndex;
+        hudNodes.forEach((node, i) => {
+          node.classList.toggle('active', i === nearestIndex);
+        });
+        if (sections[nearestIndex]) {
+          activeSectionName.textContent = sections[nearestIndex].dataset.name || '';
+        }
+      }
     }
-    const nearestIndex = updateMonolithSections(sections, activeFloat, !hicSupported);
 
-    // Update HUD
-    const zMeters = (-activeFloat * 22).toFixed(1);
-    hudDepthReadout.textContent = `${zMeters}m`;
-    hudProgressFill.style.width = `${(currentT * 100).toFixed(1)}%`;
-
-    hudNodes.forEach((node, i) => {
-      node.classList.toggle('active', i === nearestIndex);
-    });
-
-    if (sections[nearestIndex]) {
-      activeSectionName.textContent = sections[nearestIndex].dataset.name || '';
+    // Full 60fps while scrolling; throttle idle ambient background to ~30fps
+    if (scrollChanged || now - lastBgRender >= 33) {
+      lastBgRender = now;
+      spatialScene.update(now * 0.001);
+      spatialScene.renderer.render(spatialScene.scene, cameraRig.camera);
     }
-
-    spatialScene.renderer.render(spatialScene.scene, cameraRig.camera);
   }
 
-  requestAnimationFrame(tick);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !rafId) {
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(tick);
+    }
+  });
+
+  rafId = requestAnimationFrame(tick);
 }

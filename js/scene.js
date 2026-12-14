@@ -10,35 +10,19 @@ import { resolveAsset } from './assets.js';
 export function createSpatialScene(canvas, sectionCount, camera) {
   const renderer = new THREE.WebGLRenderer({
     canvas,
-    antialias: true,
-    alpha: true,
+    antialias: false,
+    alpha: false,
     powerPreference: 'high-performance'
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(1);
   renderer.setSize(window.innerWidth, window.innerHeight);
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color(0x11241B);
   scene.fog = new THREE.FogExp2(0x11241B, 0.018);
 
-  // Lights: 1 AmbientLight(0x183326, 2.2), 3 PointLights in #BF8F93 and #E3A17D
-  const ambientLight = new THREE.AmbientLight(0x183326, 2.2);
-  scene.add(ambientLight);
-
-  const pointLight1 = new THREE.PointLight(0xBF8F93, 28, 90);
-  pointLight1.position.set(8, 5, -15);
-  scene.add(pointLight1);
-
-  const pointLight2 = new THREE.PointLight(0xE3A17D, 28, 95);
-  pointLight2.position.set(-9, -4, -50);
-  scene.add(pointLight2);
-
-  const pointLight3 = new THREE.PointLight(0xBF8F93, 26, 95);
-  pointLight3.position.set(6, 4, -95);
-  scene.add(pointLight3);
-
-  // Dust motes: 900 Points, 45% salmon / 40% lake / 15% parchment
-  const dustCount = 900;
+  // Dust motes: 350 Points, 45% salmon / 40% lake / 15% parchment
+  const dustCount = 350;
   const dustGeo = new THREE.BufferGeometry();
   const dustPos = new Float32Array(dustCount * 3);
   const dustColors = new Float32Array(dustCount * 3);
@@ -128,7 +112,7 @@ export function createSpatialScene(canvas, sectionCount, camera) {
   }
 
   function resize() {
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(1);
     renderer.setSize(window.innerWidth, window.innerHeight);
   }
 

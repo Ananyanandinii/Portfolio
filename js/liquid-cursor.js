@@ -240,18 +240,7 @@ export async function initLiquidCursor(prefersReducedMotion) {
     currentImgIdx = nextIdx;
   });
 
-  // Resize capped at DPR 2
-  let dpr = Math.min(window.devicePixelRatio || 1, 2);
-  function resize() {
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = Math.floor(window.innerWidth * dpr);
-    canvas.height = Math.floor(window.innerHeight * dpr);
-    gl.viewport(0, 0, canvas.width, canvas.height);
-  }
-  resize();
-  window.addEventListener('resize', resize);
-
-  // Mouse physics state
+  // Mouse physics state (declared before resize/listeners to avoid TDZ)
   let rawX = window.innerWidth * 0.5;
   let rawY = window.innerHeight * 0.5;
   let prevRawX = rawX;
@@ -261,33 +250,88 @@ export async function initLiquidCursor(prefersReducedMotion) {
   let velDirX = 1.0;
   let velDirY = 0.0;
   let forceRender = true;
+  let rectDirty = true;
+  let cachedRect = null;
+  let wasCleared = false;
+  let rafId = 0;
+  let lastTime = performance.now();
+
+  const accentVec = hexToVec3('#BF8F93');
+  const warmVec = hexToVec3('#E3A17D');
+  const heroEl = document.getElementById('hero');
+
+  // Cap at DPR 1 (soft metaball shader looks identical at 1x and uses 4x fewer pixels)
+  const dpr = 1;
+  function resize() {
+    canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
+    canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    rectDirty = true;
+    scheduleRender();
+  }
+
+  function clearOnce() {
+    if (!wasCleared) {
+      gl.clearColor(0, 0, 0, 0);
+      gl.clear(gl.COLOR_BUFFER_BIT);
+      wasCleared = true;
+    }
+  }
+
+  function scheduleRender() {
+    if (document.hidden) return;
+    forceRender = true;
+    if (!rafId) {
+      lastTime = performance.now();
+      rafId = requestAnimationFrame(render);
+    }
+  }
+
+  resize();
+  window.addEventListener('resize', resize, { passive: true });
+  window.addEventListener('scroll', () => {
+    rectDirty = true;
+    if (heroEl && heroEl.style.visibility === 'hidden') {
+      clearOnce();
+    } else {
+      scheduleRender();
+    }
+  }, { passive: true });
 
   window.addEventListener('mousemove', (e) => {
     rawX = e.clientX;
     rawY = e.clientY;
-    forceRender = true;
+    if (!heroEl || heroEl.style.visibility === 'hidden') {
+      clearOnce();
+      return;
+    }
+    scheduleRender();
   }, { passive: true });
 
-  const accentVec = hexToVec3('#BF8F93');
-  const warmVec = hexToVec3('#E3A17D');
-
-  const heroEl = document.getElementById('hero');
-  let lastTime = performance.now();
+  // Cycle images on click if 2+ images in manifest
+  window.addEventListener('click', () => {
+    if (isCycling) scheduleRender();
+  }, { passive: true });
 
   function render(now) {
-    requestAnimationFrame(render);
+    rafId = 0;
+    if (document.hidden) return;
 
-    const dt = Math.max((now - lastTime) / 1000, 0.001);
+    const dt = Math.min(Math.max((now - lastTime) / 1000, 0.001), 0.1);
     lastTime = now;
 
-    // 1. Get #hero bounding rect and check visibility
+    // 1. Skip layout reads and stop RAF when #hero is hidden
     if (!heroEl || heroEl.style.visibility === 'hidden') {
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
+      clearOnce();
       return;
     }
 
-    const rect = heroEl.getBoundingClientRect();
+    if (rectDirty || !cachedRect) {
+      cachedRect = heroEl.getBoundingClientRect();
+      rectDirty = false;
+    }
+
+    const rect = cachedRect;
     const offScreen =
       rect.width <= 0 ||
       rect.height <= 0 ||
@@ -297,8 +341,7 @@ export async function initLiquidCursor(prefersReducedMotion) {
       rect.left >= window.innerWidth;
 
     if (offScreen) {
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
+      clearOnce();
       return;
     }
 
@@ -340,14 +383,7 @@ export async function initLiquidCursor(prefersReducedMotion) {
       forceRender = true;
     }
 
-    const settleDist = Math.hypot(rawX - smoothX, rawY - smoothY);
-    if (!forceRender && settleDist < 0.5 && !isCycling && uVelocity < 0.001) {
-      return;
-    }
-    if (settleDist < 0.5 && !isCycling) {
-      forceRender = false;
-    }
-
+    wasCleared = false;
     gl.clearColor(0, 0, 0, 0);
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.enable(gl.BLEND);
@@ -381,7 +417,21 @@ export async function initLiquidCursor(prefersReducedMotion) {
     gl.uniform1i(uniforms.u_noiseTex, 2);
 
     gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+    // Only keep RAF running while spring is settling or crossfading
+    const settleDist = Math.hypot(rawX - smoothX, rawY - smoothY);
+    if (settleDist >= 0.5 || isCycling || uVelocity >= 0.005) {
+      rafId = requestAnimationFrame(render);
+    } else {
+      forceRender = false;
+    }
   }
 
-  requestAnimationFrame(render);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && forceRender) {
+      scheduleRender();
+    }
+  });
+
+  scheduleRender();
 }
