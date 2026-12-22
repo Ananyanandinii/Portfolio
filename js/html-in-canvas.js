@@ -115,7 +115,12 @@ export function initHtmlInCanvas(scene, sections) {
     });
   });
 
+  let lastActiveFloat = -1;
+
   function update(activeFloat) {
+    if (Math.abs(activeFloat - lastActiveFloat) < 1e-4) return;
+    lastActiveFloat = activeFloat;
+
     for (const item of bindings) {
       // Skip drawImage if section is > 1.5 sections away for performance
       if (Math.abs(item.index - activeFloat) <= 1.5) {

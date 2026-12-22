@@ -22,8 +22,13 @@ export function createScrollDriver() {
   currentT = targetT;
 
   function update(dt) {
-    const factor = 1 - Math.pow(0.94, Math.min(dt, 0.1) * 60);
-    currentT += (targetT - currentT) * factor;
+    const diff = targetT - currentT;
+    if (Math.abs(diff) < 0.0002) {
+      currentT = targetT;
+      return currentT;
+    }
+    const factor = 1 - Math.pow(0.92, Math.min(dt, 0.1) * 60);
+    currentT += diff * factor;
     return currentT;
   }
 
