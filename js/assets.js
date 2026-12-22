@@ -9,6 +9,8 @@ const ASSET_MAP = {
   'hero-4': '/assets/hero/hero-4.jpg',
   'about-portrait': '/assets/about/portrait.jpg',
   'lockin-thumb': '/assets/projects/lockin/thumb.jpg',
+  'lockin-banner': '/assets/projects/lockin/solaris-banner.png',
+  'lockin-timer': '/assets/projects/lockin/timer.jpg',
   'querio-thumb': '/assets/projects/querio/thumb.jpg',
   'ccatbot-thumb': '/assets/projects/ccatbot/thumb.jpg',
   'ptokenizer-thumb': '/assets/projects/ptokenizer/thumb.jpg',

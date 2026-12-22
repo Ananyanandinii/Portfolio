@@ -405,6 +405,33 @@
   filter: brightness(1.06);
 }
 
+.project-thumb-stacked {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  aspect-ratio: 16 / 10;
+  background: #140a14;
+}
+
+.project-thumb-stacked img {
+  border-radius: 0;
+  aspect-ratio: auto;
+  width: 100%;
+  display: block;
+}
+
+.project-thumb-stacked .thumb-top {
+  height: 26%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.project-thumb-stacked .thumb-bottom {
+  height: 74%;
+  object-fit: cover;
+  object-position: center;
+}
+
 .project-card-slot4 {
   grid-column: 1 / -1;
   max-width: 380px;
