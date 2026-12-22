@@ -432,6 +432,14 @@
   object-position: center;
 }
 
+.project-thumb-contain {
+  background: #140c14;
+}
+
+.project-thumb-contain img {
+  object-fit: contain;
+}
+
 .project-card-slot4 {
   grid-column: 1 / -1;
   max-width: 380px;
