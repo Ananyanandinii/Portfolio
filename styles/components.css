@@ -405,6 +405,27 @@
   filter: brightness(1.06);
 }
 
+.project-card-slot4 {
+  grid-column: 1 / -1;
+  max-width: 380px;
+  width: 100%;
+  justify-self: center;
+}
+
+.project-view-btn {
+  margin-top: 1rem;
+  text-align: center;
+  justify-content: center;
+  border-color: var(--clr-border);
+  color: var(--clr-text);
+}
+
+.project-view-btn:hover {
+  border-color: var(--clr-warm);
+  color: var(--clr-warm);
+  background: var(--clr-accent-dim);
+}
+
 .project-footer {
   margin-top: auto;
   display: flex;
